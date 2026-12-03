@@ -31,14 +31,14 @@ class KNNClassifier:
     def fit(self, X, y):
         if not self._built:
             raise ValueError("Cần gọi build_model() trước khi fit KNN")
-        matrix = csr_matrix(X, dtype=float)
-        labels = np.asarray(y)
+        matrix = csr_matrix(X, dtype=float) # chuyển đổi ma trận X thành dạng sparse matrix
+        labels = np.asarray(y) # chuyển đổi nhãn y thành dạng array numpy
         if matrix.shape[0] != len(labels) or len(labels) == 0:
-            raise ValueError("Số mẫu và nhãn Train không hợp lệ")
+            raise ValueError("Số mẫu và nhãn Train không hợp lệ") # kiểm tra số mẫu và nhãn Train không hợp lệ
         if not 1 <= self.n_neighbors <= len(labels):
-            raise ValueError("k phải từ 1 đến số mẫu Train")
+            raise ValueError("k phải từ 1 đến số mẫu Train") # kiểm tra k phải từ 1 đến số mẫu Train
         self.X_train_, self.y_train_ = matrix, labels
-        self.classes_ = np.unique(labels)
+        self.classes_ = np.unique(labels) # lưu các nhãn duy nhất trong labels
         self.train_norms_ = np.asarray(self.X_train_.multiply(self.X_train_).sum(axis=1)).ravel()
         return self
 
@@ -49,10 +49,10 @@ class KNNClassifier:
         query = csr_matrix(X, dtype=float)
         if query.shape[1] != self.X_train_.shape[1]:
             raise ValueError("Số đặc trưng không khớp dữ liệu Train")
-        result = np.zeros((query.shape[0], len(self.classes_)))
+        result = np.zeros((query.shape[0], len(self.classes_))) # khởi tạo ma trận kết quả với số hàng bằng số mẫu trong query và số cột bằng số nhãn
         for start in range(0, query.shape[0], 128):
-            block = query[start:start + 128]
-            norms = np.asarray(block.multiply(block).sum(axis=1)).ravel()
+            block = query[start:start + 128] # lấy block query từ start đến start + 128
+            norms = np.asarray(block.multiply(block).sum(axis=1)).ravel() # tính norm của block
             # Bình phương khoảng cách = ||x||² + ||z||² - 2 x·z.
             distances = norms[:, None] + self.train_norms_[None, :] - 2 * (block @ self.X_train_.T).toarray()
             np.maximum(distances, 0, out=distances)
